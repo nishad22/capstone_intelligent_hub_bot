@@ -1,0 +1,9 @@
+package com.capstone.intelligencehub.repository;
+
+import com.capstone.intelligencehub.entity.Product;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface ProductRepository extends JpaRepository<Product, Long> {
+}

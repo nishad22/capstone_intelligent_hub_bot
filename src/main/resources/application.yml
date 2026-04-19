@@ -1,0 +1,60 @@
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
+  application:
+    name: intelligence-hub
+
+  # ─── PostgreSQL / JPA ────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:postgresql://localhost:5432/intelligence_hub
+    username: myuser
+    password: secret
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update          # use 'validate' in production
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # ─── Spring AI ───────────────────────────────────────────────────────────────
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:demo}          # set via env variable
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.2               # lower = more deterministic for agents
+      embedding:
+        options:
+          model: text-embedding-ada-002
+
+    # PGVector store config
+    vectorstore:
+      pgvector:
+        index-type: HNSW                 # or IVFFLAT
+        distance-type: COSINE_DISTANCE
+        dimensions: 1536                 # matches text-embedding-ada-002 output
+        initialize-schema: true          # auto-creates vector_store table
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.capstone: DEBUG
+    org.springframework.ai: INFO
+
+# ─── App-level config ─────────────────────────────────────────────────────────
+app:
+  pdf:
+    ingestion-path: classpath:manuals/   # put your PDF files here
+  rag:
+#    chunk-size: 800                      # characters per chunk
+    chunk-overlap: 100
+    top-k: 4                             # how many chunks to retrieve
+
+# Server
+server:
+  port: 8080
